@@ -12,9 +12,12 @@ import SwiftData
 struct CountryTrackerApp: App {
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
-            Item.self,
+            Trip.self,
+            TrackingRule.self,
+            CustomRegion.self,
+            PhotoTripSuggestion.self,
         ])
-        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
+        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: ProcessInfo.processInfo.arguments.contains("-ui-testing"))
 
         do {
             return try ModelContainer(for: schema, configurations: [modelConfiguration])
@@ -22,6 +25,13 @@ struct CountryTrackerApp: App {
             fatalError("Could not create ModelContainer: \(error)")
         }
     }()
+
+    init() {
+        if ProcessInfo.processInfo.arguments.contains("-ui-testing") {
+            UserDefaults.standard.set(ProcessInfo.processInfo.arguments.contains("-ui-testing-onboarded"), forKey: "onboardingCompleted")
+            UserDefaults.standard.set(false, forKey: "automaticTracking")
+        }
+    }
 
     var body: some Scene {
         WindowGroup {
